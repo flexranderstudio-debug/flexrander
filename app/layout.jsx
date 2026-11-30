@@ -1,7 +1,8 @@
 import { Playfair_Display, Cinzel, Montserrat } from "next/font/google";
 import "./globals.css";
+import { LocaleProvider } from "./locale-provider";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.flexrander.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://flexrender.dev";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -82,7 +83,9 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${playfair.variable} ${cinzel.variable} ${montserrat.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <LocaleProvider>{children}</LocaleProvider>
+      </body>
     </html>
   );
 }

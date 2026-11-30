@@ -1,517 +1,565 @@
 "use client";
 
-import Link from "next/link";
-const studioSettings = {
-  logo: {
-    src: "/montserrat11removebgpreview.png",
-    width: 400,                  
-    height: 60,                  
-    alt: "FLEXRANDER STUDIO  LOGO",
-    moveTop: 0,                 
-    moveLeft: -50,             
-  },
-  hero: {
-    bgImage: "/whatsappv1.jpeg",
-    meta: "CREATIVE DIRECTION • DIGITAL ARCHITECTURE",
-    titleLine1: "FLEX",
-    titleLine2: "RANDER",
-    jobTitle: "Crafting Silent Digital Dominance",
-    btnText: "VIEW SELECTED WORKS",
-    btnLink: "/work",
-    established: "EST. 2026"
-  }
-};
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import SiteHeader from "./site-header";
+import { useLocale } from "./locale-provider";
 
+const heroVideo = "/Abstract_architectural_motion_video_2d1cb41a.mp4";
 
-const manifestoData = [
+const projects = [
   {
-    id: "01",
-    imageSrc: "/untitleddesign5.jpg",
-    altText: "Bespoke Digital Architecture",
-    text: "We build elite digital touchpoints designed to dominate market landscapes through silent, flawless execution.",
-    isReversed: false,
+    titleKey: "homeProjectOne",
+    typeKey: "homeProjectOneType",
+    summaryKey: "homeProjectOneSummary",
+    image: "/PROFI_cover_1600x1000.png",
+    alt: "Smart Digital Menu for Restaurants and Cafes",
+    url: "https://profi-brown.vercel.app/",
   },
   {
-    id: "02",
-    imageSrc: "/untitleddesign6.jpg",
-    altText: "Pure Code Engineering",
-    text: "By merging bespoke, high-end UI/UX aesthetics with elite, pure-code front-end execution, we engineer experiences that reject mainstream templates and cater exclusively to the premium tier.",
-    isReversed: true,
+    titleKey: "homeProjectTwo",
+    typeKey: "homeProjectTwoType",
+    summaryKey: "homeProjectTwoSummary",
+    image: "/WhatsApp Image 2026-11-21 at 1.02.22 AM.jpeg",
+    alt: "Minimal architecture and a considered digital space",
+    url: "https://varelle.vercel.app/",
   },
   {
-    id: "03",
-    imageSrc: "/Serenev2.png",
-    altText: "Visual Domination",
-    text: "Every pixel is an intentional layout, designed not to follow industry trends, but to command them with presence and absolute restraint.",
-    isReversed: false,
-  }
+    titleKey: "homeProjectThree",
+    typeKey: "homeProjectThreeType",
+    summaryKey: "homeProjectThreeSummary",
+    image: "/WhatsApp Image 2026-11-21 at 12.54.08 AM.jpeg",
+    alt: "Luxury fashion identity presented in a digital showroom",
+    url: "https://nomavel.vercel.app/",
+  },
 ];
 
 export default function HomePage() {
+  const { t } = useLocale();
+  const heroSectionRef = useRef(null);
+  const heroAudioRef = useRef(null);
+  const isHeroAudioEnabledRef = useRef(false);
+  const heroVisibilityRef = useRef(1);
+  const [isHeroMuted, setIsHeroMuted] = useState(true);
+  const [heroAudioError, setHeroAudioError] = useState(false);
+
+  useEffect(() => {
+    let animationFrame = 0;
+
+    function updateHeroAudioVolume() {
+      animationFrame = 0;
+
+      const section = heroSectionRef.current;
+      const audio = heroAudioRef.current;
+      if (!section || !audio) return;
+
+      const bounds = section.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const visibleHeight = Math.max(
+        0,
+        Math.min(bounds.bottom, viewportHeight) - Math.max(bounds.top, 0)
+      );
+      const fadeDistance = Math.min(bounds.height, viewportHeight);
+      const visibility = fadeDistance > 0
+        ? Math.min(1, visibleHeight / fadeDistance)
+        : 0;
+
+      heroVisibilityRef.current = visibility;
+      audio.volume = isHeroAudioEnabledRef.current ? visibility : 0;
+    }
+
+    function scheduleHeroAudioUpdate() {
+      if (!animationFrame) {
+        animationFrame = window.requestAnimationFrame(updateHeroAudioVolume);
+      }
+    }
+
+    window.addEventListener("scroll", scheduleHeroAudioUpdate, { passive: true });
+    window.addEventListener("resize", scheduleHeroAudioUpdate);
+    scheduleHeroAudioUpdate();
+
+    return () => {
+      window.removeEventListener("scroll", scheduleHeroAudioUpdate);
+      window.removeEventListener("resize", scheduleHeroAudioUpdate);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    };
+  }, []);
+
+  function toggleHeroAudio() {
+    const audio = heroAudioRef.current;
+    if (!audio) return;
+
+    if (isHeroAudioEnabledRef.current) {
+      isHeroAudioEnabledRef.current = false;
+      audio.volume = 0;
+      audio.pause();
+      setIsHeroMuted(true);
+      setHeroAudioError(false);
+      return;
+    }
+
+    isHeroAudioEnabledRef.current = true;
+    audio.volume = heroVisibilityRef.current;
+    setHeroAudioError(false);
+
+    audio.play()
+      .then(() => {
+        if (!isHeroAudioEnabledRef.current) return;
+        setIsHeroMuted(false);
+      })
+      .catch(() => {
+        if (!isHeroAudioEnabledRef.current) return;
+        isHeroAudioEnabledRef.current = false;
+        audio.volume = 0;
+        setIsHeroMuted(true);
+        setHeroAudioError(true);
+      });
+  }
+
   return (
-    <>
-      <header className="luxury-header">
-        <div className="header-left">
-          <Link 
-            href="/" 
-            className="studio-logo-wrap"
-            style={{
-              transform: `translate(${studioSettings.logo.moveLeft}px, ${studioSettings.logo.moveTop}px)`,
-              display: "flex",
-              alignItems: "center"
-            }}
+    <div className="home-page" id="top">
+      <SiteHeader active="home" />
+
+      <main>
+        <section
+          ref={heroSectionRef}
+          className="home-hero"
+          aria-labelledby="home-headline"
+        >
+          <audio
+            ref={heroAudioRef}
+            src="/5f5e13e8-588a-496f-adc6-ca6f39b2a1c0.mp3"
+            loop
+            preload="none"
+            aria-hidden="true"
+          />
+          <video
+            className="hero-video"
+            src={heroVideo}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+          />
+          <h1 id="home-headline">{t("homeHeadline")}</h1>
+          <button
+            type="button"
+            className="hero-audio-toggle"
+            onClick={toggleHeroAudio}
+            aria-label={t(isHeroMuted ? "heroUnmuteAudio" : "heroMuteAudio")}
+            aria-pressed={!isHeroMuted}
           >
-            <img 
-              src={studioSettings.logo.src} 
-              alt={studioSettings.logo.alt} 
-              width={studioSettings.logo.width}
-              height={studioSettings.logo.height}
-              className="studio-logo-img" 
-              style={{ objectFit: "contain", opacity: 0.95 }}
-            />
-          </Link>
-        </div>
-
-        <nav className="header-center">
-          <Link href="/" className="nav-link">HOME</Link>
-          <Link href="/work" className="nav-link">WORK</Link>
-          <Link href="/about" className="nav-link">ABOUT STUDIO</Link>
-          <Link href="/contact" className="nav-link">INQUIRE</Link>
-        </nav>
-
-        <div className="header-right">
-          <span className="header-status-badge">{studioSettings.hero.established}</span>
-        </div>
-      </header>
-
-
-
-      <main id="top">
-        <section className="hero-typography">
-          <div className="hero-content-inner">
-            <p className="hero-top-meta">{studioSettings.hero.meta}</p>
-            <h1>
-              <span>{studioSettings.hero.titleLine1}</span>
-              <span className="bold-signature">{studioSettings.hero.titleLine2}</span>
-            </h1>
-
-            <div className="hero-bottom-row">
-              <h2 className="job-title">{studioSettings.hero.jobTitle}</h2>
-              <Link 
-                href={studioSettings.hero.btnLink} 
-                className="silent-luxury-btn"
-              >
-                {studioSettings.hero.btnText}
-              </Link>
-            </div>
-          </div>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M11 5 6 9H3v6h3l5 4V5Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {isHeroMuted ? (
+                <path
+                  d="m16 9 5 6m0-6-5 6"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              ) : (
+                <>
+                  <path
+                    d="M15 9a5 5 0 0 1 0 6"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M18 6a9 9 0 0 1 0 12"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </>
+              )}
+            </svg>
+          </button>
+          {heroAudioError && (
+            <span className="hero-audio-error" role="status">
+              {t("heroAudioPlaybackError")}
+            </span>
+          )}
         </section>
 
-        <section id="about" className="curated-studio-section">
-          <div className="manifesto-header">
-            <h3 className="manifesto-title">THE MANIFESTO</h3>
+        <section className="home-projects" aria-label={t("homeProjectsLabel")}>
+          <div className="home-section-heading">
+            <p>{t("homeProjectsLabel")}</p>
           </div>
 
-          {manifestoData.map((item) => (
-            <div key={item.id} className={`premium-row-layout ${item.isReversed ? "reversed" : ""}`}>
-              <div className="image-viewport-premium">
-                <img src={item.imageSrc} alt={item.altText} loading="lazy" decoding="async" className="studio-img-refined" />
+          {projects.map((project, index) => (
+            <article className="home-project" key={project.titleKey}>
+              <a
+                className="home-project-image"
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t("homeViewProject")}: ${t(project.titleKey)}`}
+              >
+                <Image
+                  src={project.image}
+                  alt={`${t(project.titleKey)} — ${t(project.summaryKey)}`}
+                  fill
+                  priority={index === 0}
+                  sizes="100vw"
+                />
+              </a>
+              <div className="home-project-caption">
+                <div className="home-project-main">
+                  <h2>{t(project.titleKey)}</h2>
+                  <p>{t(project.typeKey)}</p>
+                  <span>{t(project.summaryKey)}</span>
+                </div>
+                <a
+                  className="home-project-link"
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("homeViewProject")} <span aria-hidden="true">↗</span>
+                </a>
               </div>
-              <div className="premium-text-block" style={item.isReversed ? { paddingRight: "40px" } : { paddingLeft: "40px" }}>
-                <p className={item.id === "01" ? "studio-narrative" : "studio-sub-narrative"}>{item.text}</p>
-              </div>
-            </div>
+            </article>
           ))}
+
         </section>
       </main>
 
-      <footer className="minimal-footer">
-        <p>&copy; 2026 {studioSettings.hero.titleLine1} {studioSettings.hero.titleLine2} STUDIO. ALL RIGHTS RESERVED.</p>
-        <a href="#top" className="back-to-top">BACK TO TOP ↑</a>
-      </footer>      
+      <footer className="home-footer">
+        <p>© {new Date().getFullYear()} FLEXRENDER STUDIO. {t("footerRights")}</p>
+        <a href="#top">{t("backToTop")} ↑</a>
+      </footer>
+
       <style jsx global>{`
-        * { 
-          margin: 0; 
-          padding: 0; 
-          box-sizing: border-box; 
-        }
-        
-        html { 
-          scroll-behavior: smooth; 
-        }
-        
-        body {
-          background-color: #050505;
-          color: #f5f5f3;
-          font-family: 'Playfair Display', 'Cinzel', serif;
+        .home-page {
           min-height: 100vh;
-          overflow-x: hidden;
+          overflow: hidden;
+          background: #111318;
+          color: #f5f5f3;
+          font-family: var(--font-playfair), "Times New Roman", serif;
           -webkit-font-smoothing: antialiased;
         }
 
-        .luxury-header {
-          position: fixed; 
-          top: 0; 
-          left: 0; 
-          width: 100%; 
-          z-index: 1000;
-          display: grid; 
-          grid-template-columns: 1fr auto 1fr; 
-          align-items: center; 
-          padding: 45px 80px; 
-          background: transparent;
+        .home-hero {
+          position: relative;
+          isolation: isolate;
+          min-height: min(100svh, 900px);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: clamp(1.25rem, 3vw, 2.5rem);
+          padding: clamp(8rem, 18vh, 12rem) clamp(1rem, 5vw, 5rem) 4rem;
+          text-align: center;
         }
 
-        .studio-logo-wrap { 
-          display: flex; 
-          align-items: center; 
+        .home-hero::before {
+          position: absolute;
+          z-index: 1;
+          inset: 0;
+          background: linear-gradient(
+            180deg,
+            rgb(17 19 24 / 42%) 0%,
+            rgb(17 19 24 / 34%) 48%,
+            rgb(17 19 24 / 72%) 100%
+          );
+          content: "";
+          pointer-events: none;
+        }
+
+        .hero-video {
+          position: absolute;
+          z-index: 0;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .hero-audio-toggle {
+          position: absolute;
+          z-index: 3;
+          right: clamp(1.25rem, 3vw, 2.5rem);
+          bottom: clamp(1.25rem, 3vw, 2rem);
+          display: grid;
+          width: 2.8rem;
+          height: 2.8rem;
+          place-items: center;
+          padding: 0;
+          border: 1px solid rgb(245 245 243 / 32%);
+          border-radius: 50%;
+          background: rgb(17 19 24 / 38%);
+          color: #f5f5f3;
+          cursor: pointer;
+          backdrop-filter: blur(12px);
+          transition: background .2s ease, border-color .2s ease, transform .2s ease;
+        }
+
+        .hero-audio-toggle:hover {
+          transform: scale(1.06);
+          border-color: rgb(245 245 243 / 65%);
+          background: rgb(17 19 24 / 62%);
+        }
+
+        .hero-audio-toggle:focus-visible {
+          outline: 2px solid #f5f5f3;
+          outline-offset: 3px;
+        }
+
+        .hero-audio-toggle svg {
+          width: 1.2rem;
+          height: 1.2rem;
+        }
+
+        .hero-audio-error {
+          position: absolute;
+          z-index: 3;
+          right: clamp(4.5rem, 7vw, 6rem);
+          bottom: clamp(1.75rem, 3.8vw, 2.5rem);
+          color: #f5f5f3;
+          font-family: var(--font-montserrat), Arial, sans-serif;
+          font-size: .7rem;
+        }
+
+        .home-hero h1 {
+          position: relative;
+          z-index: 2;
+          max-width: 100%;
+          margin: 0;
+          color: #f5f5f3;
+          font-size: clamp(1.65rem, 5vw, 4.5rem);
+          font-style: italic;
+          font-weight: 400;
+          letter-spacing: -.035em;
+          line-height: 1.12;
+          text-wrap: balance;
+          animation: soft-rise-in 1.35s cubic-bezier(.2,.7,.2,1) .18s both;
+        }
+
+        .hero-index,
+        .home-section-heading,
+        .home-project-caption p,
+        .home-project-caption span,
+        .home-project-link,
+        .home-footer {
+          font-family: var(--font-montserrat), Arial, sans-serif;
+        }
+
+        .hero-index {
+          position: relative;
+          z-index: 2;
+          color: #85878d;
+          font-size: clamp(.55rem, .7vw, .7rem);
+          letter-spacing: .16em;
+          animation: soft-rise-in 1.4s cubic-bezier(.2,.7,.2,1) .42s both;
+        }
+
+        .home-projects {
+          padding: 0 0 clamp(5rem, 13vw, 12rem);
+        }
+
+        .home-section-heading {
+          display: flex;
+          justify-content: space-between;
+          padding: 0 clamp(1rem, 3vw, 2.5rem) 1rem;
+          color: #8d8f95;
+          font-size: clamp(.58rem, .75vw, .72rem);
+          letter-spacing: .12em;
+          text-transform: uppercase;
+          animation: soft-rise-in 1.4s cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .home-section-heading p {
+          margin: 0;
+        }
+
+        .home-project {
+          margin-bottom: clamp(7rem, 20vw, 17rem);
+          animation: soft-rise-in 1.5s cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .home-project:nth-of-type(2) {
+          animation-delay: .16s;
+        }
+
+        .home-project:nth-of-type(3) {
+          animation-delay: .3s;
+        }
+
+        .home-project:nth-of-type(4) {
+          animation-delay: .44s;
+        }
+
+        .home-project:last-of-type {
+          margin-bottom: clamp(5rem, 12vw, 10rem);
+        }
+
+        .home-project-image {
+          position: relative;
+          display: block;
+          width: 100%;
+          aspect-ratio: 1.82;
+          overflow: hidden;
+          background: #1b1d22;
+        }
+
+        .home-project-image :global(img) {
+          object-fit: cover;
+          object-position: center;
+          transition: transform .8s cubic-bezier(.2,.7,.2,1);
+        }
+
+        .home-project-image:hover :global(img) {
+          transform: scale(1.025);
+        }
+
+        .home-project-caption {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 1rem;
+          padding: clamp(.8rem, 1.4vw, 1.25rem) clamp(.75rem, 1.1vw, 1rem) 0;
+        }
+
+        .home-project-main {
+          min-width: 0;
+        }
+
+        .home-project-main h2 {
+          margin: 0 0 .45rem;
+          font-size: clamp(1.6rem, 2.45vw, 2.15rem);
+          font-weight: 400;
+          line-height: 1.1;
+        }
+
+        .home-project-main p,
+        .home-project-main span {
+          display: block;
+          margin: 0;
+          color: #e6e7e9;
+          font-size: clamp(.68rem, .8vw, .82rem);
+          line-height: 1.65;
+        }
+
+        .home-project-main p {
+          text-transform: uppercase;
+        }
+
+        .home-project-main span {
+          margin-top: .45rem;
+          color: #a0a2a8;
+          font-size: clamp(.78rem, .95vw, .98rem);
+          letter-spacing: .01em;
+        }
+
+        .home-project-link,
+        .home-footer a {
+          color: #f5f5f3;
           text-decoration: none;
         }
 
-        .studio-logo-img {
-          display: block;
-          width: 400px !important;
-          max-width: none;
-          height: 60px !important;
-          object-fit: contain;
-          opacity: 0.95;
-          transition: 
-            filter 0.9s cubic-bezier(0.16, 1, 0.3, 1), 
-            transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), 
-            opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        
-        .studio-logo-wrap:hover .studio-logo-img {
-          filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.08));
-          transform: scale(1.025);
-          opacity: 1 !important;
-        }
-
-
-
-        .header-center { 
-          display: flex; 
-          gap: 60px; 
-        }
-
-        .nav-link {
-          color: #8e8e93; 
-          font-family: 'Montserrat', sans-serif; 
-          font-size: 0.75rem; 
-          font-weight: 500; 
-          letter-spacing: 4px; 
-          transition: color 0.5s ease; 
-          position: relative; 
+        .home-project-link {
+          display: flex;
+          flex: 0 0 auto;
+          align-items: center;
+          gap: .45rem;
+          margin-top: .25rem;
+          font-size: clamp(.68rem, .78vw, .8rem);
+          white-space: nowrap;
           text-transform: uppercase;
-          text-decoration: none !important; 
         }
 
-        .nav-link::after, .nav-link:hover::after {
-          content: none !important; 
-          display: none !important;
-          width: 0 !important;
-          height: 0 !important;
+        .home-project-link span {
+          transition: transform .2s ease;
         }
 
-        .nav-link:hover { 
-          color: #f5f5f3; 
+        .home-project-link:hover span {
+          transform: translate(2px, -2px);
         }
 
-        .header-right { 
-          text-align: right; 
-          font-family: 'Montserrat', sans-serif; 
-          font-size: 0.7rem; 
-          color: #48484a; 
-          letter-spacing: 2px; 
-          text-transform: uppercase; 
+        .home-footer {
+          display: flex;
+          justify-content: space-between;
+          gap: 1.5rem;
+          padding: 2rem clamp(1rem, 3vw, 2.5rem) 2.5rem;
+          border-top: 1px solid rgb(255 255 255 / 8%);
+          color: #85878d;
+          font-size: clamp(.55rem, .68vw, .7rem);
+          letter-spacing: .08em;
+          text-transform: uppercase;
         }
 
-                .hero-typography {
-          position: relative; 
-          min-height: 100vh; 
-          display: flex; 
-          flex-direction: column; 
-          justify-content: center; 
-          padding: 0 80px;
-background: linear-gradient(to right, rgba(5,5,5,0.9) 0%, rgba(5,5,5,0.6) 45%, rgba(5,5,5,0.45) 100%), linear-gradient(to bottom, rgba(5,5,5,0) 55%, #050505 100%),                 
-url('${studioSettings.hero.bgImage}') no-repeat center center;background-size: cover;
-}
-        .hero-content-inner {
-          width: 100%; 
-          max-width: 1400px; 
-          margin-top: 60px; 
-          display: flex; 
-          flex-direction: column; 
-          align-items: flex-start; 
-          gap: 20px; 
-          opacity: 0; 
-          transform: translateY(15px); 
-          animation: supremeFadeIn 2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+        .home-footer p {
+          margin: 0;
         }
 
-        .hero-top-meta { 
-          font-family: 'Montserrat', sans-serif; 
-          font-size: 0.75rem; 
-          letter-spacing: 4px; 
-          color: #8e8e93; 
-          text-transform: uppercase; 
-        }
-
-        .hero-typography h1 { 
-          font-size: 8.5vw; 
-          font-weight: 400; 
-          line-height: 0.95; 
-          text-transform: uppercase; 
-          letter-spacing: -1px; 
-          color: #f5f5f3; 
-        }
-
-        .hero-typography h1 .bold-signature { 
-          display: block; 
-          font-family: 'Cinzel', serif; 
-          font-weight: 800; 
-          letter-spacing: -3px; 
-          color: #ffffff; 
-        }
-
-        .hero-bottom-row { 
-          width: 100%; 
-          display: flex; 
-          justify-content: space-between; 
-          align-items: flex-end; 
-          margin-top: 20px; 
-        }
-
-        .job-title { 
-          font-family: 'Montserrat', sans-serif; 
-          font-size: 1rem; 
-          font-weight: 400; 
-          letter-spacing: 6px; 
-          color: #636366; 
-          text-transform: uppercase; 
-          max-width: 60%; 
-          line-height: 1.6; 
-        }
-
-        .silent-luxury-btn {
-          color: #f5f5f3; 
-          font-family: 'Montserrat', sans-serif; 
-          font-size: 0.8rem; 
-          font-weight: 600; 
-          letter-spacing: 4px; 
-          text-transform: uppercase; 
-          background: transparent; 
-          border: none; 
-          cursor: pointer; 
-          padding: 10px 0; 
-          display: inline-block;
-          text-decoration: none !important;
-          
-          transition: 
-            letter-spacing 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
-            color 0.5s ease,
-            transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-            filter 0.6s ease; 
+        .home-footer a {
           white-space: nowrap;
         }
 
-        .silent-luxury-btn:hover { 
-          color: #ffffff; 
-          letter-spacing: 7px; 
-          transform: translateX(8px); 
-          filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25)); 
+        @media (max-width: 560px) {
+          .home-hero {
+            min-height: 64svh;
+            padding-top: 8.5rem;
+          }
+
+          .hero-audio-toggle {
+            right: 1rem;
+            bottom: 1rem;
+            width: 2.5rem;
+            height: 2.5rem;
+          }
+
+          .hero-audio-error {
+            right: 4rem;
+            bottom: 1.8rem;
+            max-width: calc(100% - 6rem);
+            text-align: end;
+          }
+
+          .home-hero h1 {
+            font-size: clamp(1.35rem, 6vw, 2rem);
+            letter-spacing: -.025em;
+          }
+
+          .home-project-image {
+            aspect-ratio: 1.82;
+          }
+
+          .home-project-caption {
+            gap: .5rem;
+          }
+
+          .home-project-main h2 {
+            font-size: clamp(1.35rem, 6vw, 1.75rem);
+          }
+
+          .home-project-main span {
+            max-width: 19rem;
+          }
+
+          .home-footer {
+            align-items: flex-start;
+            font-size: .5rem;
+            letter-spacing: .04em;
+          }
         }
 
-        
-        .curated-studio-section { 
-          padding: 180px 80px; 
-          background-color: #050505; 
-          display: flex; 
-          flex-direction: column; 
-          gap: 160px; 
-        }
-
-        .manifesto-header { 
-          display: flex; 
-          flex-direction: column; 
-          gap: 15px; 
-        }
-
-        .manifesto-index { 
-          font-family: 'Montserrat', sans-serif; 
-          font-size: 0.8rem; 
-          color: #636366; 
-          letter-spacing: 3px; 
-        }
-
-        .manifesto-title { 
-          font-family: 'Cinzel', serif; 
-          font-size: 3rem; 
-          font-weight: 700; 
-          letter-spacing: -1px; 
-          text-transform: uppercase; 
-          color: #ffffff; 
-        }
-
-        .premium-row-layout { 
-          display: grid; 
-          grid-template-columns: 1.1fr 0.9fr; 
-          gap: 120px; 
-          align-items: center; 
-        }
-
-        .premium-row-layout.reversed { 
-          direction: rtl; 
-        }
-
-        .premium-row-layout.reversed .premium-text-block, 
-        .premium-row-layout.reversed .image-viewport-premium { 
-          direction: ltr; 
-        }
-
-        .premium-text-block { 
-          display: flex; 
-          flex-direction: column; 
-          gap: 30px; 
-        }
-        
-        .image-viewport-premium { 
-          width: 100%; 
-          height: 520px; 
-          position: relative; 
-          background-color: #0b0b0b; 
-          overflow: hidden; 
-          border: 1px solid rgba(255, 255, 255, 0.01); 
-        }
-        
-        .studio-img-refined { 
-          display: block;
-          width: 100%;
-          height: 100%;
-          object-fit: cover; 
-          object-position: center;
-          transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1); 
-        }
-
-        .image-viewport-premium:hover .studio-img-refined { 
-          transform: scale(1.02); 
-        }
-        
-        .studio-narrative { 
-          font-size: 1.5rem; 
-          line-height: 1.8; 
-          color: #f5f5f3; 
-          font-weight: 300; 
-        }
-
-        .studio-sub-narrative { 
-          font-family: -apple-system, BlinkMacSystemFont, sans-serif; 
-          font-size: 0.95rem; 
-          line-height: 1.8; 
-          color: #8e8e93; 
-        }
-
-        .minimal-footer { 
-          border-top: 1px solid rgba(255, 255, 255, 0.02); 
-          padding: 46px 80px 70px; 
-          display: flex; 
-          justify-content: space-between; 
-          align-items: center; 
-          font-family: 'Montserrat', sans-serif; 
-          font-size: 0.7rem; 
-          color: #48484a; 
-          letter-spacing: 2.5px; 
-          background-color: #050505; 
-        }
-
-        .minimal-footer p:last-child {
-          color: #f5f5f3;
-          font-weight: 600;
-          padding: 12px 0;
-          border-bottom: 1px solid #8e8e93;
-          cursor: pointer;
-        }
-
-        .back-to-top {
-          color: #f5f5f3;
-          font-family: 'Montserrat', sans-serif;
-          font-size: 0.7rem;
-          font-weight: 600;
-          letter-spacing: 2.5px;
-          padding: 12px 0;
-          border-bottom: 1px solid #8e8e93;
-          text-decoration: none;
-        }
-
-        #desktop-restriction-gate { 
-          display: none; 
-          position: fixed; 
-          top: 0; 
-          left: 0; 
-          width: 100vw; 
-          height: 100vh; 
-          background-color: #050505; 
-          z-index: 99999; 
-          justify-content: center; 
-          align-items: center; 
-          padding: 40px; 
-        }
-
-        .gate-content-box { 
-          max-width: 480px; 
-          text-align: center; 
-          display: flex; 
-          flex-direction: column; 
-          gap: 24px; 
-        }
-
-        .gate-title { 
-          font-family: 'Cinzel', serif; 
-          font-size: 1.8rem; 
-          font-weight: 300; 
-          letter-spacing: 5px; 
-          text-transform: uppercase; 
-          color: #f5f5f3; 
-        }
-
-        @keyframes supremeFadeIn { 
-          to { 
-            opacity: 1; 
-            transform: translateY(0); 
-          } 
-        }
-
-        @media (max-width: 1024px) {
-          .luxury-header { padding: 35px 40px; grid-template-columns: 1fr auto; }
-          .header-right { display: none; } 
-          .header-center { gap: 35px; } 
-          .hero-typography { padding: 0 40px; }
-          .premium-row-layout, .premium-row-layout.reversed { grid-template-columns: 1fr; gap: 60px; direction: ltr; }
-          .curated-studio-section { padding: 120px 40px; gap: 100px; }
-          .image-viewport-premium { height: 360px; } 
-        }
-
-        @media (max-width: 700px) {
-          .luxury-header { grid-template-columns: 1fr; gap: 16px; padding: 22px 24px; }
-          .studio-logo-wrap { transform: none !important; }
-          .header-left { justify-content: center; }
-          .studio-logo-img { width: 280px !important; max-width: 100%; height: 42px !important; }
-          .header-center { justify-content: space-between; gap: 8px; width: 100%; }
-          .nav-link { font-size: .57rem; letter-spacing: 1.5px; }
-          .hero-typography { min-height: 760px; padding: 0 24px; }
-          .hero-content-inner { margin-top: 80px; gap: 18px; }
-          .hero-top-meta { font-size: .65rem; letter-spacing: 2px; line-height: 1.6; }
-          .hero-typography h1 { font-size: clamp(3.8rem, 17vw, 6.5rem); letter-spacing: -2px; }
-          .hero-bottom-row { flex-direction: column; align-items: flex-start; gap: 28px; }
-          .job-title { max-width: 100%; font-size: .8rem; letter-spacing: 3px; }
-          .curated-studio-section { padding: 90px 24px; gap: 80px; }
-          .manifesto-title { font-size: 2rem; }
-          .premium-row-layout, .premium-row-layout.reversed { gap: 32px; }
-          .premium-text-block { padding: 0 !important; }
-          .image-viewport-premium { height: 280px; }
-          .minimal-footer { padding: 50px 24px; flex-direction: column; gap: 18px; text-align: center; }
+        @media (max-width: 350px) {
+          .home-project-caption {
+            flex-wrap: wrap;
+          }
         }
       `}</style>
-    </>
+    </div>
   );
 }
