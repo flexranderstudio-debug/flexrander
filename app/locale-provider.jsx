@@ -32,7 +32,7 @@ const translations = {
     homeProjectOne: "PROFI",
     homeProjectOneType: "DIGITAL MENU · RESTAURANTS & CAFES",
     homeProjectOneSummary: "A digital home for a new generation of performance.",
-    homeProjectTwo: "VERRA",
+    homeProjectTwo: "VARLLE",
     homeProjectTwoType: "WEB DESIGN · REAL ESTATE",
     homeProjectTwoSummary: "A considered identity for contemporary living.",
     homeProjectThree: "MAISON NOIR",
